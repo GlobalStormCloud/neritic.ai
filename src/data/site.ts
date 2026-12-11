@@ -11,6 +11,9 @@ export const COMPANY_LEGAL = 'Global Storm sp. z o.o.';
 /** One value for every demo button on the page. */
 export const DEMO_URL = 'https://globalstorm.cloud/company/?topic=neritic#contact';
 
+/** Google Analytics 4 measurement ID. Empty string = no consent bar, no cookies and no request to Google. */
+export const GA4_ID = 'G-QM0QKRR694';
+
 export const site = {
   lang: 'en',
   locale: 'en_GB',
@@ -109,6 +112,16 @@ export const site = {
     registryUrl: 'https://globalstorm.cloud/company/#registry',
     privacyLabel: 'Privacy',
     privacyUrl: 'https://globalstorm.cloud/legal/',
+  },
+
+  // Visitor statistics: asked once, loaded only after "Allow". Shown only when GA4_ID is set.
+  consent: {
+    label: 'Consent to visitor statistics',
+    text: 'May we count visits with Google Analytics? If you decline, nothing is loaded and the site works the same.',
+    link: 'Privacy policy',
+    no: 'Decline',
+    yes: 'Allow',
+    settings: 'Cookie settings',
   },
 
   // Placeholders: two slots whose wording is not approved. They are drawn ONLY by a draft build

@@ -2,6 +2,7 @@
 import '../styles/theme.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import Consent from '../components/Consent.astro';
 import { PRODUCT, COMPANY_LEGAL, site } from '../data/site';
 
 interface Props {
@@ -65,6 +66,7 @@ const jsonLd = {
       <slot />
     </main>
     <Footer />
+    <Consent />
     <!-- One small inline script (no library, no request): scroll progress, the current section in the nav, the
          "How it starts" step and the fade-in. The page is complete and readable without it. -->
     <script is:inline>
