@@ -9,7 +9,7 @@ export const COMPANY = 'Global Storm';
 export const COMPANY_LEGAL = 'Global Storm sp. z o.o.';
 
 /** One value for every demo button on the page. */
-export const DEMO_URL = 'https://globalstorm.cloud/company/#contact';
+export const DEMO_URL = 'https://globalstorm.cloud/company/?topic=neritic#contact';
 
 export const site = {
   lang: 'en',
