@@ -1,18 +1,21 @@
 ---
 import Glyph from './Glyph.astro';
-import { PRODUCT, site } from '../data/site';
+import { GA4_ID, PRODUCT, site } from '../data/site';
 const f = site.footer;
 ---
 <footer class="foot">
   <div class="wrap foot__in">
     <p class="foot__brand"><span class="foot__name t-foot-name"><Glyph />{PRODUCT}</span> <span class="t-mono">· <a href={f.byUrl}>{f.by}</a></span></p>
-    <p class="t-mono co"><span>{f.company}</span><a href={f.registryUrl}>{f.registryLabel}</a><a href={f.privacyUrl}>{f.privacyLabel}</a></p>
+    <p class="t-mono co"><span>{f.company}</span><a href={f.registryUrl}>{f.registryLabel}</a><a href={f.privacyUrl}>{f.privacyLabel}</a>{GA4_ID && <button type="button" class="foot__consent" data-consent-open>{site.consent.settings}</button>}</p>
   </div>
 </footer>
 <style>
   .foot { padding-block: 34px 48px; color: var(--mist-lt); border-top: 1px solid var(--rule); }
   /* 44px tap targets; 320 px: the registry link is wider than the text column */
   .foot a { display: inline-flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
+  /* reopens the consent bar; drawn as a link */
+  .foot__consent { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
+  @media print { .foot__consent { display: none; } }
   .foot__brand { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; }
   .foot__name { display: inline-flex; align-items: center; gap: 10px; vertical-align: middle; }
   .foot__name :global(.gsmark) { font-size: 30px; }

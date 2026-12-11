@@ -2,6 +2,8 @@
 
 One-page static site for Neritic AI, built with Astro. One small inline script (scroll progress, current nav link, the "How it starts" step, fade-in); the page is complete and readable without it.
 
+Visitor statistics (Google Analytics 4) are off until the visitor allows them: `src/components/Consent.astro` shows a bar, keeps the answer in the browser's local storage, and only after "Allow" loads Google's script. Before that, and after "Decline", the site sets no cookie and sends nothing to Google. The measurement ID is `GA4_ID` in `src/data/site.ts`; set it to an empty string to remove the bar and the loader from the build. The privacy policy that describes this is on globalstorm.cloud/legal.
+
 - Text: `src/data/site.ts` (the product name is the `PRODUCT` constant, the demo button target is `DEMO_URL`).
 - Look: `src/styles/theme.css` (colour, type and size tokens, fonts, one class per type role).
 - Layout: `src/components/`, `src/layouts/`, `src/pages/`. The signal drawings are illustrations, not data: `src/data/signals.ts`.
