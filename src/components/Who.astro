@@ -1,0 +1,37 @@
+---
+import SecHead from './SecHead.astro';
+import { site } from '../data/site';
+const w = site.who;
+---
+<section class="sec" id="who">
+  <div class="wrap who">
+    <div class="who__head"><SecHead n="04" label={w.label} /></div>
+    <!-- Three rows under hairlines, not cards: the section reads as a list, and looks unlike "What it does". -->
+    <ul class="who__list" role="list">
+      {w.items.map((it, i) => (
+        <li class="who__item reveal" style={`--d: ${i * 0.08}s`}>
+          <h3 class="who__name t-legend">{it.name}</h3>
+          <p class="who__text t-statement">{it.text}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+<style>
+  /* the heading stays in view on the left while the three rows pass on the right */
+  .who { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 80px); align-items: start; }
+  .who__head { position: sticky; top: calc(var(--nav) + 32px); }
+  .who__head :global(.sec__head) { margin-bottom: 0; }
+  .who__item { position: relative; display: flex; flex-direction: column; gap: 14px; padding-block: clamp(26px, 3vw, 40px); border-top: 1px solid var(--rule-2); }
+  .who__item:last-child { border-bottom: 1px solid var(--rule-2); }
+  /* an amber line draws across the top of the row under the pointer */
+  .who__item::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--amber); transform: scaleX(0); transform-origin: 0 50%; }
+  .who__item:hover::before { transform: scaleX(1); }
+  @media (prefers-reduced-motion: no-preference) { .who__item::before { transition: transform 0.5s var(--ease); } }
+  .who__name { color: var(--amber); }
+  .who__text { max-width: 24em; font-size: clamp(1.25rem, 1.05rem + 0.7vw, 1.875rem); line-height: 1.24; }
+  @media (max-width: 900px) {
+    .who { grid-template-columns: minmax(0, 1fr); }
+    .who__head { position: static; }
+  }
+</style>

@@ -1,18 +1,26 @@
 ---
 import Button from './Button.astro';
 import Plate from './Plate.astro';
-import { heroCalm, heroFlag } from '../data/signals';
+import { heroCalm, heroFlag, startOf } from '../data/signals';
 import { DEMO_URL, site } from '../data/site';
 const h = site.hero;
 const lanes = [52, 140, 228, 316];
-const MARK = 640; // x of the marked point; the lamp sits on lane 3
+const MARK = 640; // x of the marked point, on lane 3
+const FLAG_LANE = lanes[2];
+// The lamp sits on the signal where the flagged stretch begins, not on the lane line.
+const lamp = startOf(heroFlag);
+// The flagged stretch closed back along its lane, for a soft fill between the trace and the lane.
+const flagArea = `${heroFlag} L980 ${FLAG_LANE} L${MARK} ${FLAG_LANE} Z`;
 ---
 <section class="hero" id="top">
   <div class="wrap">
     <h1 class="t-h1">{h.h1}</h1>
     <div class="hero__row">
       <p class="lead t-lead">{h.lead}</p>
-      <div><Button href={DEMO_URL} size="lg" full>{h.demo}</Button></div>
+      <div class="hero__actions">
+        <Button href={DEMO_URL} size="lg" full>{h.demo}</Button>
+        <Button href="/#start" size="lg" variant="ghost" arrowDir="down" full>{site.starts.label}</Button>
+      </div>
     </div>
     <div class="hero__plate">
       <Plate>
@@ -21,36 +29,54 @@ const MARK = 640; // x of the marked point; the lamp sits on lane 3
           {lanes.map((y) => <line class="lane" x1="20" x2="980" y1={y} y2={y} />)}
           <g clip-path="url(#sw)">
             {heroCalm.map((d) => <path class="trace" d={d} />)}
+            <path class="flag-area" d={flagArea} />
             <path class="trace trace--flag" d={heroFlag} />
           </g>
           <line class="scan" x1="0" x2="0" y1="10" y2="350" />
           <g class="alert">
             <line class="mark" x1={MARK} x2={MARK} y1="14" y2="346" />
-            <circle class="ring" cx={MARK} cy="228" r="9" />
-            <ellipse class="halo" cx={MARK} cy="228" rx="13" ry="9.6" />
-            <ellipse class="lamp" cx={MARK} cy="228" rx="7.5" ry="5.5" />
+            <circle class="ring" cx={lamp.x} cy={lamp.y} r="9" />
+            <ellipse class="halo" cx={lamp.x} cy={lamp.y} rx="13" ry="9.6" />
+            <ellipse class="lamp" cx={lamp.x} cy={lamp.y} rx="7.5" ry="5.5" />
           </g>
         </svg>
       </Plate>
+      <!-- the lamp's light on the plate: decorative, appears with the marked point -->
+      <span class="hero__glow" aria-hidden="true"></span>
     </div>
   </div>
 </section>
 <style>
-  .hero { position: relative; isolation: isolate; padding-block: clamp(40px, 6vw, 88px) clamp(56px, 7vw, 104px); }
-  .hero::before { content: ''; position: absolute; inset: 0 0 -40px; z-index: -1; background: radial-gradient(60% 55% at 78% 8%, rgba(74, 85, 97, 0.32), transparent 72%), radial-gradient(rgba(244, 244, 241, 0.075) 1px, transparent 1.5px) 0 0 / 30px 30px; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
-  h1 { max-width: 15.5em; }
-  .hero__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 48px; align-items: end; margin-top: clamp(24px, 3vw, 40px); }
-  .lead { max-width: 27em; }
-  .hero__plate { margin-top: clamp(36px, 4.5vw, 64px); }
+  .hero { position: relative; isolation: isolate; padding-block: clamp(40px, 6vw, 96px) clamp(56px, 7vw, 112px); }
+  /* a cool light from the top right and a dot grid that fades out before the plate */
+  .hero::before { content: ''; position: absolute; inset: 0 0 -40px; z-index: -1; background: radial-gradient(56% 52% at 84% 0%, rgba(86, 98, 112, 0.36), transparent 72%), radial-gradient(rgba(244, 244, 241, 0.075) 1px, transparent 1.5px) 0 0 / 30px 30px; -webkit-mask-image: linear-gradient(#000 50%, transparent); mask-image: linear-gradient(#000 50%, transparent); }
+  h1 { max-width: 12.5em; }
+  /* the lead and its two actions stay together on the left: side by side where there is room, stacked where not */
+  .hero__row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 28px clamp(32px, 4vw, 64px); margin-top: clamp(24px, 3vw, 44px); }
+  .lead { flex: 0 1 27em; }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: 14px; }
+  .hero__plate { position: relative; --mx: 64%; margin-top: clamp(36px, 4.5vw, 72px); }
+  /* amber light spilling under the plate, below the marked point */
+  .hero__plate::after { content: ''; position: absolute; left: calc(var(--mx) - 24%); width: 48%; bottom: -34px; height: 70px; z-index: -1; background: radial-gradient(closest-side, rgba(245, 163, 0, 0.28), transparent); filter: blur(26px); pointer-events: none; }
+  .hero__glow { position: absolute; inset: 0; border-radius: var(--r-2); background: radial-gradient(28% 46% at var(--mx) 60%, rgba(245, 163, 0, 0.13), transparent 72%); pointer-events: none; }
   .scan { stroke: var(--mist-lt); stroke-width: 1; opacity: 0; }
   .ring { fill: none; stroke: var(--amber); stroke-width: 1.5; opacity: 0; }
-  @media (max-width: 900px) { .hero__row { grid-template-columns: minmax(0, 1fr); } }
-  /* the sweep, the marker and a ring that pulses three times and stops (under 5 s in all, so no pause control is needed) */
+  @media (max-width: 640px) {
+    .hero__plate { --mx: 40%; }
+    .hero__actions { flex-direction: column; width: 100%; }
+  }
+  /* the page opens in three beats (headline, lead and actions, plate); then the sweep, the marker and a ring
+     that pulses twice and stops. All motion ends 4.7 s after load (under 5 s, so no pause control is needed) */
   @media (prefers-reduced-motion: no-preference) {
-    .sweep { transform-origin: 0 0; animation: sweep 2.6s 0.35s linear both; }
-    .scan { animation: scan 2.6s 0.35s linear both; }
-    .alert { animation: fade 0.5s 2s both; }
-    .ring { animation: ring 2.4s 2.1s ease-out 3 both; }
+    h1, .hero__row, .hero__plate { animation: rise 0.9s var(--ease) both; }
+    .hero__row { animation-delay: 0.1s; }
+    .hero__plate { animation-delay: 0.22s; }
+    .sweep { transform-origin: 0 0; animation: sweep 2.6s 0.55s linear both; }
+    .scan { animation: scan 2.6s 0.55s linear both; }
+    .alert { animation: fade 0.5s 2.2s both; }
+    .hero__glow, .hero__plate::after { animation: fade 1.2s 2.2s both; }
+    .ring { animation: ring 1.2s 2.3s ease-out 2 both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
     @keyframes sweep { from { transform: scaleX(0); } to { transform: scaleX(1); } }
     @keyframes scan { 0% { transform: translateX(0); opacity: 0.7; } 92% { opacity: 0.7; } 100% { transform: translateX(1000px); opacity: 0; } }
     @keyframes fade { from { opacity: 0; } to { opacity: 1; } }

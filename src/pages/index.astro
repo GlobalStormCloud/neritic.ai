@@ -4,12 +4,11 @@ import Hero from '../components/Hero.astro';
 import Does from '../components/Does.astro';
 import Proof from '../components/Proof.astro';
 import Steps from '../components/Steps.astro';
-import Placeholder from '../components/Placeholder.astro';
+import Who from '../components/Who.astro';
 import Contact from '../components/Contact.astro';
-import { site } from '../data/site';
 
-// A draft build (NERITIC_DRAFT=1) also draws two marked placeholder slots for wording that is not approved.
-// The normal build never contains them.
+// A draft build (NERITIC_DRAFT=1) also draws one marked placeholder slot, in the proof section, for wording
+// that is not approved. The normal build never contains it.
 const draft = process.env.NERITIC_DRAFT === '1';
 ---
 <Base>
@@ -17,8 +16,6 @@ const draft = process.env.NERITIC_DRAFT === '1';
   <Does />
   <Proof draft={draft} />
   <Steps />
-  {draft && (
-    <section class="sec" id="who"><div class="wrap"><Placeholder note={site.placeholders.who} /></div></section>
-  )}
+  <Who />
   <Contact />
 </Base>
