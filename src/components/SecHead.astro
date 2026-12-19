@@ -1,0 +1,20 @@
+---
+interface Props {
+  /** two digits, the section's place on the page */
+  n: string;
+  /** the section heading; leave out when the section writes its own heading below */
+  label?: string;
+  /** a short visible tag shown after the rule, in place of the section count */
+  tag?: string;
+}
+const { n, label, tag } = Astro.props;
+/** How many numbered sections the page has. */
+const TOTAL = '05';
+---
+<!-- Section index: the number, a short rule, then the count (decorative) or the section's tag (read out). -->
+<div class="sec__head reveal">
+  <p class="sec__idx t-mono" aria-hidden={tag ? undefined : 'true'}>
+    <b aria-hidden="true">{n}</b><i aria-hidden="true"></i>{tag ? <span class="t-legend">{tag}</span> : <span>{TOTAL}</span>}
+  </p>
+  {label && <h2 class="t-h2">{label}</h2>}
+</div>

@@ -67,8 +67,8 @@ const jsonLd = {
     </main>
     <Footer />
     <Consent />
-    <!-- One small inline script (no library, no request): scroll progress, the current section in the nav, the
-         "How it starts" step and the fade-in. The page is complete and readable without it. -->
+    <!-- One small inline script (no library, no request): scroll progress, the current section in the nav, closing
+         the menu, the "How it starts" step and the fade-in. The page is complete and readable without it. -->
     <script is:inline>
       (function () {
         var d = document, h = d.documentElement;
@@ -76,6 +76,20 @@ const jsonLd = {
         var nav = d.querySelector('.nav'), bar = d.querySelector('.progress');
         var tl = d.querySelector('.tl'), steps = [].slice.call(d.querySelectorAll('.step'));
         var links = [].slice.call(d.querySelectorAll('.nav__links a[href^="/#"]'));
+        // The menu opens by itself (a native disclosure); it is closed again by a link, by Escape, by a click outside
+        // or when focus leaves it.
+        var menu = d.querySelector('.menu');
+        if (menu) {
+          menu.addEventListener('click', function (e) { if (e.target.closest('a')) menu.removeAttribute('open'); });
+          d.addEventListener('click', function (e) { if (menu.open && !menu.contains(e.target)) menu.removeAttribute('open'); });
+          // Tabbing out of the open menu closes it, so it never covers the control that has focus.
+          menu.addEventListener('focusout', function (e) { if (menu.open && e.relatedTarget && !menu.contains(e.relatedTarget)) menu.removeAttribute('open'); });
+          d.addEventListener('keydown', function (e) {
+            if (e.key !== 'Escape' || !menu.open) return;
+            menu.removeAttribute('open');
+            menu.querySelector('summary').focus();
+          });
+        }
         var secs = links.map(function (a) { return d.querySelector(a.hash); });
         function setStep(n) {
           tl.setAttribute('data-step', n);
@@ -134,13 +148,16 @@ const jsonLd = {
 </html>
 <style is:global>
   *, *::before, *::after { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--nav) + 16px); }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--nav) + 16px); scrollbar-color: var(--graphite-2) var(--ink); }
+  ::selection { background: var(--amber); color: var(--ink); }
+  /* a fine grain over the page colour, so the soft lights do not band; it sits behind all content */
+  body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .1 -.035'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
   body { min-height: 100svh; display: flex; flex-direction: column; margin: 0; background: var(--ink); color: var(--paper); font: 400 var(--fs-body)/1.55 var(--f-body); -webkit-font-smoothing: antialiased; }
   h1, h2, h3, p, figure, dl, dd, ul, ol, li { margin: 0; padding: 0; }
   ul, ol { list-style: none; }
   a { color: inherit; }
   p, li { text-wrap: pretty; }
-  a:focus-visible, button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+  a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
   main { flex: 1; }
   .wrap { width: 100%; max-width: calc(var(--max) + 2 * var(--gut)); margin-inline: auto; padding-inline: var(--gut); }
   .skip { position: absolute; left: var(--gut); top: 8px; z-index: 60; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; background: var(--amber); border-radius: var(--r-1); text-decoration: none; transform: translateY(-200%); }

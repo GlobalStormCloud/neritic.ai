@@ -21,36 +21,76 @@ const out = upRight.match(/<path[^>]*\/>/g)?.join('') ?? '';
       {h.links.map((l) => <a href={`/#${l.id}`}>{l.label}</a>)}
       <a class="nav__out" href={h.company.url} rel="noopener">{h.company.label}<span class="sr-only"> ({h.company.host})</span><svg class="arr" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={out} /></a>
     </nav>
-    <span class="nav__cta"><Button href={DEMO_URL} size="sm">{h.demo}</Button></span>
-    <span class="nav__cta-icon"><Button href={DEMO_URL} size="sm" label={h.demo} /></span>
+    <div class="nav__end">
+      <!-- The same links for widths where the row above does not fit. A native disclosure: it opens without script;
+           the page script only closes it again (a link, Escape, a click outside, focus leaving). -->
+      <details class="menu">
+        <summary class="menu__btn"><span class="menu__ico" aria-hidden="true"><i></i><i></i></span>{h.menu}</summary>
+        <nav aria-label={h.navLabel} class="menu__sheet">
+          <div class="wrap">
+            {h.links.map((l) => <a href={`/#${l.id}`}>{l.label}</a>)}
+            <a class="nav__out" href={h.company.url} rel="noopener">{h.company.label}<span class="sr-only"> ({h.company.host})</span><svg class="arr" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={out} /></a>
+          </div>
+        </nav>
+      </details>
+      <span class="nav__cta"><Button href={DEMO_URL} size="sm">{h.demo}</Button></span>
+      <span class="nav__cta-icon"><Button href={DEMO_URL} size="sm" label={h.demo} /></span>
+    </div>
   </div>
 </header>
 <style>
   .progress { position: fixed; left: 0; right: 0; top: 0; height: 2px; background: var(--amber); transform-origin: 0 50%; transform: scaleX(0); z-index: 51; pointer-events: none; }
-  .nav { position: sticky; top: 0; z-index: 50; background: rgba(13, 15, 18, 0.82); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid transparent; }
+  .nav { position: sticky; top: 0; z-index: 50; background: rgba(13, 15, 18, 0.78); -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3); border-bottom: 1px solid transparent; }
   .nav.is-stuck { border-bottom-color: var(--rule); }
   .nav__in { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: var(--nav); }
+  .nav__end { display: flex; align-items: center; gap: 10px; }
   /* one link: glyph, wordmark and the "by" line; 44px high inside the 68px header (60px on phones).
      The glyph spans both text lines; 13px = 1 E at 40px, the gap the Global Storm lockup uses */
   .brand { display: flex; align-items: center; gap: 13px; min-height: 44px; text-decoration: none; }
   .brand :global(.gsmark) { font-size: 40px; }
   .brand__txt { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
-  .nav__links { display: flex; gap: 6px; }
-  .nav__links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; color: var(--mist-lt); text-decoration: none; border-bottom: 2px solid transparent; }
+  .nav__links { display: flex; gap: 2px; }
+  .nav__links a { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 13px; font-size: 0.9375rem; color: var(--mist-lt); text-decoration: none; white-space: nowrap; }
+  /* the current section is underlined in amber; the line draws in from the left */
+  .nav__links a::after { content: ''; position: absolute; left: 13px; right: 13px; bottom: 6px; height: 2px; background: var(--amber); transform: scaleX(0); transform-origin: 0 50%; }
   .nav__links a:hover { color: var(--paper); }
-  .nav__links a[aria-current='location'] { color: var(--paper); border-bottom-color: var(--amber); }
+  .nav__links a[aria-current='location'] { color: var(--paper); }
+  .nav__links a[aria-current='location']::after { transform: scaleX(1); }
   .nav__cta-icon { display: none; }
   @media (prefers-reduced-motion: no-preference) {
     .nav { transition: border-color 0.25s; }
-    .nav__links a { transition: color 0.2s, border-color 0.2s; }
+    .nav__links a { transition: color 0.2s; }
+    .nav__links a::after { transition: transform 0.35s var(--ease); }
   }
-  .nav__links a { white-space: nowrap; }
   /* the outgoing arrow, as on globalstorm.cloud: Lucide arrow-up-right, 1.25em, stroke 2.25, 6px from the label */
   .nav__out .arr { flex: none; display: block; width: 1.25em; height: 1.25em; margin-left: 6px; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
   .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-  /* four links (one with an arrow) plus brand and the demo button need about 1130px; below that the menu is hidden, as before on phones */
-  @media (max-width: 1140px) { .nav__links { display: none; } }
+
+  /* the menu: hidden where the link row fits (1180px and wider) and on phones, where the header keeps brand and demo button */
+  .menu { display: none; }
+  .menu__btn { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; font: 600 var(--fs-btn-sm)/1 var(--f-body); color: var(--paper); border-radius: var(--r-1); box-shadow: inset 0 0 0 1px var(--rule-2); cursor: pointer; list-style: none; user-select: none; }
+  .menu__btn::-webkit-details-marker { display: none; }
+  .menu__btn:hover { box-shadow: inset 0 0 0 1px var(--paper); }
+  .menu__ico { display: grid; gap: 5px; width: 16px; }
+  .menu__ico i { display: block; height: 1.5px; background: currentColor; }
+  .menu[open] .menu__ico i:first-child { transform: translateY(3.25px) rotate(45deg); }
+  .menu[open] .menu__ico i:last-child { transform: translateY(-3.25px) rotate(-45deg); }
+  /* on a short screen (a phone held sideways) the sheet scrolls inside itself, so the last link can be reached */
+  .menu__sheet { position: absolute; left: 0; right: 0; top: 100%; max-height: calc(100svh - var(--nav)); overflow-y: auto; overscroll-behavior: contain; padding-block: 8px 28px; background: var(--ink); border-bottom: 1px solid var(--rule-2); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.9); }
+  .menu__sheet a { display: flex; align-items: center; min-height: 60px; font: 560 1.375rem/1.2 var(--f-display); font-stretch: 108%; color: var(--paper); text-decoration: none; border-bottom: 1px solid var(--rule); }
+  .menu__sheet a:hover { color: var(--amber-hi); }
+  @media (prefers-reduced-motion: no-preference) {
+    .menu__ico i { transition: transform 0.25s var(--ease); }
+    .menu[open] .menu__sheet { animation: sheet 0.3s var(--ease) both; }
+    @keyframes sheet { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+  }
+  /* five links (one with an arrow) plus brand and the demo button need about 1170px; below that the row gives way to the menu */
+  @media (max-width: 1179px) {
+    .nav__links { display: none; }
+    .menu { display: block; }
+  }
   @media (max-width: 640px) {
+    .menu { display: none; }
     .nav__in { gap: 12px; }
     .brand__txt { white-space: nowrap; }
     .brand__by { letter-spacing: 0; }

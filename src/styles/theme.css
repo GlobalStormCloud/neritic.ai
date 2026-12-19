@@ -10,8 +10,13 @@
 :root {
   /* colour */
   --ink: #0d0f12;
+  --ink-2: #090a0d;
   --graphite: #1a1e24;
   --graphite-2: #252b33;
+  /* a surface lit from above: cards, plates and the photo frame */
+  --surface: linear-gradient(180deg, #1d2229 0%, #16191e 100%);
+  --edge: inset 0 1px 0 rgba(244, 244, 241, 0.06);
+  --lift: 0 40px 90px -50px rgba(0, 0, 0, 0.9);
   --paper: #f4f4f1;
   --mist-lt: #b3bcc6;
   --rule: rgba(244, 244, 241, 0.14);
@@ -19,6 +24,7 @@
   --amber: #f5a300;
   --amber-hi: #ffb81f;
   --amber-halo: rgba(245, 163, 0, 0.2);
+  --amber-glow: rgba(245, 163, 0, 0.5);
 
   /* families */
   --f-display: "Saira", "Inter", system-ui, sans-serif;
@@ -27,9 +33,10 @@
 
   /* sizes: rem, so the visitor's browser font-size setting is honoured (16px = 1rem) */
   --fs-body: 1.0625rem;
-  --fs-h1: clamp(2.5rem, 2.2rem + 3.6vw, 5.75rem);
-  --fs-h2: clamp(2rem, 1.6rem + 2.2vw, 3.75rem);
-  --fs-h2-xl: clamp(2.125rem, 1.6rem + 3vw, 4.75rem);
+  /* the headline is clearly the largest thing on the page; section headings step down from it */
+  --fs-h1: clamp(2.5rem, 1.7rem + 5.2vw, 6.75rem);
+  --fs-h2: clamp(1.875rem, 1.5rem + 1.9vw, 3.25rem);
+  --fs-h2-xl: clamp(2.125rem, 1.6rem + 2.8vw, 4.5rem);
   --fs-lead: clamp(1.125rem, 1rem + 0.35vw, 1.375rem);
   --fs-statement: clamp(1.25rem, 1.05rem + 0.5vw, 1.625rem);
   --fs-step: clamp(1.375rem, 1.05rem + 0.6vw, 1.875rem);
@@ -60,7 +67,7 @@
 .t-wordmark { font: 660 var(--fs-wordmark)/1.1 var(--f-display); font-stretch: 118%; letter-spacing: -0.006em; color: var(--paper); }
 @media (max-width: 640px) { .t-wordmark { font-size: 1.375rem; } }
 .t-by { font: 400 var(--fs-by)/1.4 var(--f-mono); letter-spacing: 0.02em; color: var(--mist-lt); }
-.t-h1 { font: 640 var(--fs-h1)/1 var(--f-display); font-stretch: 112%; letter-spacing: -0.018em; text-wrap: balance; color: var(--paper); }
+.t-h1 { font: 640 var(--fs-h1)/0.98 var(--f-display); font-stretch: 112%; letter-spacing: -0.022em; text-wrap: balance; color: var(--paper); }
 .t-h2 { font: 630 var(--fs-h2)/1.04 var(--f-display); font-stretch: 114%; letter-spacing: -0.014em; text-wrap: balance; color: var(--paper); }
 .t-h2--xl { font-size: var(--fs-h2-xl); line-height: 1.02; }
 .t-lead { font: 400 var(--fs-lead)/1.5 var(--f-body); color: var(--mist-lt); }
@@ -82,15 +89,22 @@
 .lane { stroke: var(--rule); stroke-width: 1; }
 .trace { fill: none; stroke: var(--mist-lt); stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; opacity: 0.8; }
 .mini .trace { stroke-width: 1.5; }
-.trace--flag { stroke: var(--amber); stroke-width: 2.4; opacity: 1; }
+.trace--flag { stroke: var(--amber); stroke-width: 2.4; opacity: 1; filter: drop-shadow(0 0 5px var(--amber-glow)); }
+/* the stretch between a flagged trace and its lane, softly filled */
+.flag-area { fill: var(--amber); opacity: 0.1; stroke: none; }
 .mark { stroke: var(--amber); stroke-width: 1.4; stroke-dasharray: 3 5; fill: none; }
 .halo { fill: var(--amber-halo); }
-.lamp { fill: var(--amber); }
+.lamp { fill: var(--amber); filter: drop-shadow(0 0 6px var(--amber-glow)); }
 
 /* ---- sections ---- */
 .sec { position: relative; padding-block: var(--sec-pad); border-top: 1px solid var(--rule); }
-.sec__head { display: flex; align-items: baseline; gap: 18px; margin-bottom: clamp(32px, 4vw, 56px); }
-.sec__head .t-mono { color: var(--mist-lt); }
+.sec--deep { background: var(--ink-2); }
+/* the section index: number, a short rule, then the count of sections or the section's tag; the heading sits below */
+.sec__head { margin-bottom: clamp(32px, 4vw, 56px); }
+.sec__idx { display: flex; align-items: center; gap: 14px; margin-bottom: clamp(16px, 2vw, 26px); color: var(--mist-lt); }
+.sec__idx b { font-weight: 400; color: var(--amber); }
+.sec__idx i { flex: none; width: clamp(36px, 5vw, 80px); height: 1px; background: var(--rule-2); }
+.sec__idx .t-legend { color: var(--paper); }
 
 /* ---- reveal: content fades in once, only when a script ran and the visitor has not asked for less motion ---- */
 @media (prefers-reduced-motion: no-preference) {
@@ -107,12 +121,14 @@
 @media print {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   :root {
-    --ink: #fff; --graphite: #fff; --graphite-2: #eee; --paper: #111; --mist-lt: #444;
+    --ink: #fff; --ink-2: #fff; --graphite: #fff; --graphite-2: #eee; --surface: #fff; --paper: #111; --mist-lt: #444;
     --rule: rgba(0, 0, 0, 0.25); --rule-2: rgba(0, 0, 0, 0.4);
     --amber: #b36b00; --amber-hi: #b36b00; --amber-halo: rgba(179, 107, 0, 0.18);
   }
   .js .reveal { opacity: 1 !important; transform: none !important; }
-  .progress, .skip, .scan, .ring, .nav__links, .nav__cta-icon, .cta .bg, .hero::before { display: none !important; }
+  .progress, .skip, .scan, .ring, .nav__links, .nav__cta-icon, .menu, .cta .bg, .cta::before, .hero::before, .hero__glow, .hero__plate::after, .foot__mark, body::before { display: none !important; }
+  .trace--flag, .tail--drift, .lamp { filter: none !important; }
+  .sec--deep, .cta { background: none !important; }
   .nav { position: static !important; background: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
   .tl__fig { position: static !important; }
   .step__btn { min-height: 0 !important; }

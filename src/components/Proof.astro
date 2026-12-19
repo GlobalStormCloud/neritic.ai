@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import Placeholder from './Placeholder.astro';
+import SecHead from './SecHead.astro';
 import cable from '../assets/icons/lucide/cable.svg?raw';
 import waveform from '../assets/icons/lucide/audio-waveform.svg?raw';
 import compass from '../assets/icons/lucide/compass.svg?raw';
@@ -14,15 +15,16 @@ const { draft = false } = Astro.props;
 const p = site.proof;
 const icons = { cable, 'audio-waveform': waveform, compass };
 ---
-<section class="sec" id="proof">
+<section class="sec sec--deep" id="proof">
   <div class="wrap proof">
     <div>
-      <div class="sec__head reveal"><span class="t-mono" aria-hidden="true">02</span></div>
-      <h2 class="t-h2 proof__h reveal">{p.heading}</h2>
+      <SecHead n="02" />
+      <h2 class="t-h2 t-h2--xl proof__h reveal">{p.heading}</h2>
       <p class="proof__sub t-sub reveal">{p.line}</p>
       <ul class="inputs reveal" role="list">
         {p.inputs.map((i) => <li class="t-mono"><Icon raw={icons[i.icon]} />{i.label}</li>)}
       </ul>
+      <p class="proof__dev t-by reveal">{p.device.text} <a href={p.device.url} rel="noopener">{p.device.link}</a>.</p>
       {draft && <div class="proof__ph"><Placeholder note={site.placeholders.proof} /></div>}
     </div>
     <figure class="fig reveal">
@@ -33,20 +35,37 @@ const icons = { cable, 'audio-waveform': waveform, compass };
   </div>
 </section>
 <style>
-  .proof { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 5vw, 88px); align-items: center; }
-  .proof__h { max-width: 11em; font-size: clamp(2.125rem, 1.6rem + 3vw, 4.75rem); line-height: 1.02; }
+  /* a deeper band with the photograph as its light: the one place on the page that is not a drawing */
+  #proof { isolation: isolate; overflow: hidden; }
+  #proof::before { content: ''; position: absolute; z-index: -1; right: -10%; top: 0; bottom: 0; width: 70%; background: radial-gradient(50% 60% at 62% 50%, rgba(74, 106, 140, 0.2), transparent 70%); pointer-events: none; }
+  .proof { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(28px, 5vw, 88px); align-items: center; }
+  .proof :global(.sec__head) { margin-bottom: 0; }
+  .proof__h { max-width: 11em; }
   .proof__sub { max-width: 21em; margin-top: clamp(20px, 2.4vw, 32px); }
-  .inputs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
-  .inputs li { display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px 10px 12px; border: 1px solid var(--rule-2); border-radius: var(--r-1); color: var(--paper); line-height: 1; letter-spacing: 0.02em; }
+  /* the three inputs as one strip, divided by hairlines: each item draws one on its left and top, and the strip
+     clips those on its own edge, so the dividers stay right when the items wrap */
+  .inputs { display: inline-flex; flex-wrap: wrap; overflow: hidden; margin-top: clamp(26px, 3vw, 40px); border: 1px solid var(--rule-2); border-radius: var(--r-1); background: rgba(244, 244, 241, 0.03); }
+  .inputs li { display: inline-flex; align-items: center; gap: 10px; padding: 14px 20px 14px 16px; color: var(--paper); line-height: 1; letter-spacing: 0.02em; box-shadow: -1px 0 0 var(--rule-2), 0 -1px 0 var(--rule-2); }
+  .proof__dev { margin-top: clamp(18px, 2vw, 26px); }
+  .proof__dev a { color: var(--paper); text-decoration: underline; text-decoration-color: var(--amber); text-underline-offset: 4px; }
+  .proof__dev a:hover { color: var(--amber); }
   .proof__ph { margin-top: 36px; }
-  .proof .sec__head { margin-bottom: clamp(22px, 3vw, 40px); }
-  .fig { position: relative; margin: 0; padding: 10px 10px 0; background: var(--graphite); border: 1px solid var(--rule); border-radius: var(--r-2); }
+  .fig { position: relative; margin: 0; padding: 10px; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-2); box-shadow: var(--lift), var(--edge); }
   .fig i { position: absolute; z-index: 2; width: 14px; height: 14px; border: 0 solid var(--rule-2); }
   .fig i:nth-of-type(1) { left: -1px; top: -1px; border-width: 2px 0 0 2px; }
   .fig i:nth-of-type(2) { right: -1px; top: -1px; border-width: 2px 2px 0 0; }
   .fig i:nth-of-type(3) { left: -1px; bottom: -1px; border-width: 0 0 2px 2px; }
   .fig i:nth-of-type(4) { right: -1px; bottom: -1px; border-width: 0 2px 2px 0; }
-  .fig img { display: block; width: 100%; height: auto; aspect-ratio: 900 / 1050; object-fit: cover; border-radius: var(--r-1); filter: saturate(0.88) brightness(0.9); }
-  .fig figcaption { padding: 14px 6px 16px; color: var(--mist-lt); }
-  @media (max-width: 900px) { .proof { grid-template-columns: minmax(0, 1fr); } }
+  .fig img { display: block; width: 100%; height: auto; aspect-ratio: 900 / 1050; object-fit: cover; border-radius: var(--r-1); filter: saturate(0.92) brightness(0.94); }
+  /* the ship's name on the photograph, over a shade so it reads on sea or sky */
+  .fig figcaption { position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 56px 18px 16px; color: var(--paper); background: linear-gradient(transparent, rgba(9, 10, 13, 0.82)); border-radius: 0 0 var(--r-1) var(--r-1); }
+  @media (max-width: 900px) {
+    .proof { grid-template-columns: minmax(0, 1fr); }
+    .fig { max-width: 520px; }
+  }
+  @media (max-width: 420px) {
+    .inputs { display: flex; }
+    .inputs li { flex: 1 1 auto; }
+  }
+  @media print { .fig figcaption { position: static; padding: 12px 6px 6px; background: none; } }
 </style>

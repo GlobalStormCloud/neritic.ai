@@ -1,14 +1,21 @@
 ---
 import Plate from './Plate.astro';
-import { stepCalm, stepTailCalm, stepTailDrift } from '../data/signals';
+import SecHead from './SecHead.astro';
+import { stepCalm, stepTailCalm, stepTailDrift, startOf } from '../data/signals';
 import { site } from '../data/site';
 const s = site.starts;
 const lanes = [50, 150, 250, 350];
-const MARK = 640; // x of the marked point; the lamp sits on lane 3
+const MARK = 640; // x of the marked point, on lane 3
+const FLAG_LANE = lanes[2];
+// The lamp sits on the signal where the drifting stretch begins, not on the lane line.
+const lamp = startOf(stepTailDrift);
+// The drifting stretch closed back along its lane, for a soft fill between the trace and the lane.
+const driftArea = `${stepTailDrift} L980 ${FLAG_LANE} L${MARK} ${FLAG_LANE} Z`;
+const num = (n: number) => String(n).padStart(2, '0');
 ---
 <section class="sec" id="start">
   <div class="wrap">
-    <div class="sec__head reveal"><span class="t-mono" aria-hidden="true">03</span><h2 class="t-h2">{s.label}</h2></div>
+    <SecHead n="03" label={s.label} />
     <!-- data-step is set by the page script; without it the first step shows and all text is readable -->
     <div class="tl" data-step="1">
       <div class="tl__fig">
@@ -19,11 +26,12 @@ const MARK = 640; // x of the marked point; the lamp sits on lane 3
             {lanes.map((y) => <line class="lane" x1="20" x2="980" y1={y} y2={y} />)}
             {stepCalm.map((d) => <path class="trace" d={d} />)}
             <path class="trace tail tail--calm" d={stepTailCalm} />
+            <path class="flag-area tail-area" d={driftArea} />
             <path class="trace tail tail--drift" d={stepTailDrift} />
             <g class="alert">
               <line class="mark" x1={MARK} x2={MARK} y1="14" y2="386" />
-              <ellipse class="halo" cx={MARK} cy="250" rx="13" ry="9.6" />
-              <ellipse class="lamp" cx={MARK} cy="250" rx="7.5" ry="5.5" />
+              <ellipse class="halo" cx={lamp.x} cy={lamp.y} rx="13" ry="9.6" />
+              <ellipse class="lamp" cx={lamp.x} cy={lamp.y} rx="7.5" ry="5.5" />
             </g>
           </svg>
           <div slot="overlay" class="chips" aria-hidden="true">
@@ -37,7 +45,7 @@ const MARK = 640; // x of the marked point; the lamp sits on lane 3
         {s.items.map((it, i) => (
           <li class:list={['step', i === 0 && 'is-on']}>
             <button type="button" class="step__btn" aria-current={i === 0 ? 'step' : undefined}>
-              <span class="t-mono" aria-hidden="true">{i + 1}</span>
+              <span class="num t-mono" aria-hidden="true">{num(i + 1)}</span>
               <span class="lbl t-legend">{it.label}</span>
               <span class="txt t-step">{it.text}</span>
             </button>
@@ -60,14 +68,17 @@ const MARK = 640; // x of the marked point; the lamp sits on lane 3
   .step.is-on { border-left-color: var(--amber); }
   .step__btn { display: block; width: 100%; min-height: min(46vh, 340px); padding: clamp(22px, 4vh, 44px) 0 clamp(22px, 4vh, 44px) clamp(18px, 2vw, 32px); text-align: left; background: none; border: 0; color: var(--mist-lt); font: inherit; cursor: pointer; }
   .step.is-on .step__btn { color: var(--paper); }
-  .step__btn .t-mono { display: block; color: var(--mist-lt); }
+  .step__btn .num { display: block; color: var(--mist-lt); }
+  .step.is-on .num { color: var(--amber); }
+  .step__btn:hover { color: var(--paper); }
   .lbl { display: block; margin-top: 14px; }
   .step.is-on .lbl { color: var(--amber); }
   .txt { display: block; max-width: 17em; margin-top: 12px; }
   .win { fill: var(--graphite-2); opacity: 0; }
   .win-edge { stroke: var(--rule-2); stroke-width: 1.2; fill: none; opacity: 0; }
-  .tl .trace { opacity: 0.45; }
-  .tl .tail--drift { opacity: 0; stroke: var(--amber); stroke-width: 2.4; }
+  .tl .trace { opacity: 0.6; }
+  .tl .tail--drift { opacity: 0; stroke: var(--amber); stroke-width: 2.4; filter: drop-shadow(0 0 5px var(--amber-glow)); }
+  .tl .tail-area { opacity: 0; }
   .tl .alert { opacity: 0; }
   /* step 2: a stretch of normal running is marked */
   .tl[data-step='2'] .trace:not(.tail--drift) { opacity: 0.9; }
@@ -78,11 +89,12 @@ const MARK = 640; // x of the marked point; the lamp sits on lane 3
   .tl[data-step='3'] .win-edge { opacity: 0.6; }
   .tl[data-step='3'] .tail--calm { opacity: 0; }
   .tl[data-step='3'] .tail--drift { opacity: 1; }
+  .tl[data-step='3'] .tail-area { opacity: 0.1; }
   .tl[data-step='3'] .alert, .tl[data-step='3'] .chip { opacity: 1; }
   @media (prefers-reduced-motion: no-preference) {
     .step { transition: border-color 0.3s; }
     .step__btn { transition: color 0.3s; }
-    .trace, .win, .win-edge, .alert { transition: opacity 0.5s var(--ease); }
+    .trace, .tail-area, .win, .win-edge, .alert { transition: opacity 0.5s var(--ease); }
     .chip { transition: opacity 0.5s 0.25s var(--ease); }
   }
   @media (max-width: 900px) {

@@ -1,5 +1,6 @@
 ---
 import Button from './Button.astro';
+import SecHead from './SecHead.astro';
 import { contactBg } from '../data/signals';
 import { DEMO_URL, site } from '../data/site';
 const c = site.contact;
@@ -11,7 +12,7 @@ const c = site.contact;
     </svg>
   </div>
   <div class="wrap">
-    <p class="t-legend reveal">{c.label}</p>
+    <SecHead n="05" tag={c.label} />
     <h2 class="t-h2 t-h2--xl reveal">{c.heading}</h2>
     <div class="row reveal">
       <Button href={DEMO_URL} size="lg">{c.demo}</Button>
@@ -23,12 +24,16 @@ const c = site.contact;
   </div>
 </section>
 <style>
-  .cta { overflow: hidden; isolation: isolate; background: var(--graphite); }
-  .bg { position: absolute; left: 0; right: 0; bottom: 0; height: 60%; z-index: -1; opacity: 0.35; -webkit-mask-image: linear-gradient(transparent, #000); mask-image: linear-gradient(transparent, #000); }
+  /* the close of the page: a lit band, the signals running out underneath, amber light behind the button */
+  .cta { overflow: hidden; isolation: isolate; padding-block: clamp(88px, 11vw, 168px); background: linear-gradient(180deg, #1c2128 0%, #14171c 100%); }
+  .cta::before { content: ''; position: absolute; z-index: -1; left: -12%; bottom: -45%; width: 62%; height: 110%; background: radial-gradient(closest-side, rgba(245, 163, 0, 0.13), transparent); pointer-events: none; }
+  .bg { position: absolute; left: 0; right: 0; bottom: 0; height: 62%; z-index: -1; opacity: 0.4; -webkit-mask-image: linear-gradient(transparent, #000); mask-image: linear-gradient(transparent, #000); }
   .bg svg { width: 100%; height: 100%; }
-  .t-legend { margin-bottom: 22px; }
+  .cta :global(.sec__head) { margin-bottom: 0; }
   h2 { max-width: 15em; }
-  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 22px 40px; margin-top: clamp(28px, 3vw, 44px); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 22px 44px; margin-top: clamp(32px, 3.6vw, 56px); }
   .hello { color: var(--mist-lt); }
   .mail { display: flex; align-items: center; width: fit-content; max-width: 100%; min-height: 44px; margin-top: 2px; text-decoration: underline; text-decoration-color: var(--amber); text-decoration-thickness: 1px; text-underline-offset: 6px; overflow-wrap: anywhere; }
+  @media (prefers-reduced-motion: no-preference) { .mail { transition: color 0.2s; } }
+  .mail:hover { color: var(--amber-hi); text-decoration-thickness: 2px; }
 </style>
