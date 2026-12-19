@@ -1,6 +1,7 @@
 ---
 import SecHead from './SecHead.astro';
-import { site } from '../data/site';
+import { copyFor } from '../data/site';
+const site = copyFor(Astro.url);
 const w = site.who;
 ---
 <section class="sec" id="who">

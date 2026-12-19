@@ -5,7 +5,8 @@ import SecHead from './SecHead.astro';
 import cable from '../assets/icons/lucide/cable.svg?raw';
 import waveform from '../assets/icons/lucide/audio-waveform.svg?raw';
 import compass from '../assets/icons/lucide/compass.svg?raw';
-import { site } from '../data/site';
+import { copyFor } from '../data/site';
+const site = copyFor(Astro.url);
 
 interface Props {
   /** draft build only: show the unapproved slot */

@@ -1,4 +1,5 @@
-// All page text lives here. Components hold no wording.
+// All page text lives here, once per language. Components hold no wording: they ask for the copy of the page
+// they are drawn on with copyFor(Astro.url).
 
 /** The product name. Every use on the page, in the title and in the description comes from this constant. */
 export const PRODUCT = 'Neritic AI';
@@ -8,16 +9,20 @@ export const COMPANY = 'Global Storm';
 /** The company's registered name, used in the structured data only. */
 export const COMPANY_LEGAL = 'Global Storm sp. z o.o.';
 
-/** One value for every demo button on the page. */
-export const DEMO_URL = 'https://globalstorm.cloud/company/?topic=neritic#contact';
-
 /** Google Analytics 4 measurement ID. Empty string = no consent bar, no cookies and no request to Google. */
 export const GA4_ID = 'G-QM0QKRR694';
 
-export const site = {
+type IconName = 'cable' | 'audio-waveform' | 'compass';
+
+const en = {
   lang: 'en',
   locale: 'en_GB',
   url: 'https://neritic.ai/',
+  // This language's home page: in-page links are written from it ("/#what", "/pl/#what").
+  home: '/',
+  /** One value for every demo button on the page. The form is on the company site, so the buttons say so. */
+  demoUrl: 'https://globalstorm.cloud/company/?topic=neritic#contact',
+  demoHost: 'globalstorm.cloud',
   // shortcut: stand-ins built from the hero text below; replace if a dedicated title and description are supplied.
   title: `${PRODUCT} · Make sense of your machine noise.`,
   description: `Make sense of your machine noise. ${PRODUCT} learns what normal looks like for each of your machines, so you hear early when one starts to drift.`,
@@ -35,8 +40,11 @@ export const site = {
 
   header: {
     by: `by ${COMPANY}`,
+    home: 'home',
     demo: 'Book a 30-minute demo',
     navLabel: 'Sections',
+    // The link to the same page in the other language.
+    lang: { code: 'PL', name: 'Polski', hreflang: 'pl', href: '/pl/' },
     // The button that opens the same links where the row does not fit (tablets, small laptops).
     menu: 'Menu',
     // In page order: the page script marks the current section by walking this list.
@@ -95,11 +103,11 @@ export const site = {
     // The link between the two products: the device on board runs HurricaneOS. Text, then the link label.
     device: { text: 'The edge device on board runs', link: 'HurricaneOS', url: 'https://globalstorm.cloud/platform/' },
     inputs: [
-      { label: 'CAN data', icon: 'cable' },
-      { label: 'Vibration', icon: 'audio-waveform' },
-      { label: 'NMEA', icon: 'compass' },
+      { label: 'CAN data', icon: 'cable' as IconName },
+      { label: 'Vibration', icon: 'audio-waveform' as IconName },
+      { label: 'NMEA', icon: 'compass' as IconName },
     ],
-    photo: { src: '/img/sts-kapitan-glowacki.jpg', width: 900, height: 1050, alt: 'STS Kapitan Głowacki under sail' },
+    photo: { src: '/img/sts-kapitan-glowacki.webp', width: 900, height: 1050, alt: 'STS Kapitan Głowacki under sail' },
     caption: 'STS Kapitan Głowacki',
   },
 
@@ -142,6 +150,8 @@ export const site = {
     label: 'Contact',
     heading: 'Curious how it would work on your machines? Ask us.',
     demo: 'Book a 30-minute demo',
+    // Under the button: where it leads.
+    demoNote: 'The form is on globalstorm.cloud.',
     hello: 'Say hello:',
     email: 'contact@globalstorm.cloud',
   },
@@ -178,4 +188,182 @@ export const site = {
     body: 'That page does not exist.',
     home: 'Go to the home page',
   },
-} as const;
+};
+
+export type Copy = typeof en;
+
+const pl: Copy = {
+  lang: 'pl',
+  locale: 'pl_PL',
+  url: 'https://neritic.ai/pl/',
+  home: '/pl/',
+  demoUrl: 'https://globalstorm.cloud/pl/company/?topic=neritic#contact',
+  demoHost: 'globalstorm.cloud',
+  title: `${PRODUCT} · Znajdź sens w szumie swoich maszyn.`,
+  description: `Znajdź sens w szumie swoich maszyn. ${PRODUCT} uczy się, jak wygląda normalna praca każdej z Twoich maszyn, dzięki czemu wcześnie dowiesz się, że któraś zaczyna od niej odbiegać.`,
+  skip: 'Przejdź do treści',
+
+  share: {
+    image: '/og-image.png?v=1',
+    type: 'image/png',
+    width: 1200,
+    height: 630,
+    alt: 'Neritic AI, by Global Storm. Trzy sygnały maszyn biegną równo, po czym jeden zmienia się w zaznaczonym punkcie.',
+  },
+
+  header: {
+    by: `by ${COMPANY}`,
+    home: 'strona główna',
+    demo: 'Umów 30-minutowe demo',
+    navLabel: 'Sekcje',
+    lang: { code: 'EN', name: 'English', hreflang: 'en', href: '/' },
+    menu: 'Menu',
+    links: [
+      { label: 'Co robi', id: 'what' },
+      { label: 'Jak zacząć', id: 'start' },
+      { label: 'Dla kogo', id: 'who' },
+      { label: 'Kontakt', id: 'contact' },
+    ],
+    company: { label: COMPANY, url: 'https://globalstorm.cloud/pl/', host: 'globalstorm.cloud' },
+  },
+
+  hero: {
+    h1: 'Znajdź sens w szumie swoich maszyn.',
+    lead: `Twoje maszyny już pokazują, że coś się zmienia. ${PRODUCT} pomaga Ci to zobaczyć.`,
+    demo: 'Umów 30-minutowe demo',
+  },
+
+  illustration: {
+    tag: 'Ilustracja',
+    caption: 'co się zmieniło, która maszyna, od kiedy',
+    alt: 'Ilustracja: cztery sygnały maszyn biegną równo, po czym jeden zmienia się w zaznaczonym punkcie.',
+    stepAlt:
+      'Ilustracja: cztery sygnały maszyn. Zaznaczono odcinek normalnej pracy, po czym jeden sygnał zmienia się w zaznaczonym punkcie.',
+  },
+
+  does: {
+    label: 'Co robi',
+    items: [
+      'Uczy się, jak wygląda normalna praca każdej z Twoich maszyn, na podstawie ich własnych danych.',
+      'Nie trzeba niczego budować ani trenować osobno dla każdej maszyny. Konfigurujemy wszystko razem z Tobą podczas jednej zdalnej sesji.',
+      'Gdy któraś zaczyna odbiegać od normy, wcześnie dajemy Ci znać, żeby można było zaplanować prace serwisowe.',
+      'Bez tagów i bez etykiet. Nie musi wiedzieć, czym jest Twoja maszyna. Wystarczy, że widzi jej dane.',
+    ],
+    tells: {
+      label: 'Pokazuje Ci',
+      items: [
+        'Co się zmieniło, od kiedy i której maszynie przyjrzeć się w pierwszej kolejności.',
+        'Zmianę w sposobie użytkowania maszyny, odróżnioną od usterki.',
+        'Czujnik, który się zawiesił lub zamilkł, jako problem z danymi.',
+        'Potwierdzoną przez Ciebie usterkę, gdy jej wzorzec zaczyna pojawiać się ponownie.',
+      ],
+    },
+    not: {
+      label: 'Czego nie robi',
+      items: ['Nie podaje daty awarii.', 'Nie wymyśla przyczyny.', 'Nie decyduje za Twój zespół.'],
+    },
+  },
+
+  // The same two statements about the vessel as in English, and nothing more.
+  proof: {
+    heading: `${PRODUCT} pracuje na STS Kapitan Głowacki.`,
+    line: 'Monitoruje jednostkę z wykorzystaniem danych CAN, drgań i NMEA.',
+    device: { text: 'Urządzenie na pokładzie działa pod kontrolą', link: 'HurricaneOS', url: 'https://globalstorm.cloud/pl/platform/' },
+    inputs: [
+      { label: 'Dane CAN', icon: 'cable' },
+      { label: 'Drgania', icon: 'audio-waveform' },
+      { label: 'NMEA', icon: 'compass' },
+    ],
+    photo: { src: '/img/sts-kapitan-glowacki.webp', width: 900, height: 1050, alt: 'STS Kapitan Głowacki pod żaglami' },
+    caption: 'STS Kapitan Głowacki',
+  },
+
+  starts: {
+    label: 'Jak zacząć',
+    tags: { what: 'co się zmieniło', which: 'która maszyna', since: 'od kiedy' },
+    items: [
+      {
+        label: 'Podłącz maszynę',
+        text: 'Wskaż dane swojej maszyny. Sprawdzą się dowolne źródła, o ile mają wspólny zegar. Nie masz jeszcze danych? Wyślemy czujnik i małe urządzenie brzegowe z HurricaneOS.',
+      },
+      { label: 'Pokaż normę', text: 'Powiedz, kiedy maszyna pracowała prawidłowo.' },
+      {
+        label: 'Otrzymuj odpowiedzi',
+        text: `Gdy maszyna zaczyna zachowywać się inaczej, sprawdzamy, co zasygnalizował ${PRODUCT}, i piszemy do Ciebie prostym językiem: co się zmieniło, która maszyna wymaga uwagi w pierwszej kolejności i od kiedy.`,
+      },
+    ],
+  },
+
+  who: {
+    label: 'Dla kogo',
+    items: [
+      {
+        name: 'Zakłady produkcyjne',
+        text: 'Masz maszyny, nieplanowany postój jest drogi, a na miejscu nie ma specjalisty od drgań.',
+      },
+      {
+        name: 'Producenci maszyn i komponentów',
+        text: 'Twoi klienci pytają o monitoring, a budowanie go samodzielnie trwa długo. Zacznij od własnej maszyny lub stanowiska testowego.',
+      },
+      {
+        name: 'Resellerzy i integratorzy',
+        text: 'Chcesz oferować monitoring razem ze sprzętem, który już sprzedajesz.',
+      },
+    ],
+  },
+
+  contact: {
+    label: 'Kontakt',
+    heading: 'Ciekawi Cię, jak to zadziała na Twoich maszynach? Zapytaj nas.',
+    demo: 'Umów 30-minutowe demo',
+    demoNote: 'Formularz jest na globalstorm.cloud.',
+    hello: 'Napisz do nas:',
+    email: 'contact@globalstorm.cloud',
+  },
+
+  footer: {
+    by: `by ${COMPANY}`,
+    byUrl: 'https://globalstorm.cloud/pl/',
+    company: 'Global Storm sp. z o.o., Warszawa, Polska',
+    registryLabel: 'globalstorm.cloud/pl/company/#registry',
+    registryUrl: 'https://globalstorm.cloud/pl/company/#registry',
+    privacyLabel: 'Prywatność',
+    privacyUrl: 'https://globalstorm.cloud/pl/legal/',
+  },
+
+  consent: {
+    label: 'Zgoda na statystyki odwiedzin',
+    text: 'Czy możemy liczyć odwiedziny za pomocą Google Analytics? Jeśli odmówisz, nic nie zostanie załadowane, a strona działa tak samo.',
+    link: 'Polityka prywatności',
+    no: 'Nie zgadzam się',
+    yes: 'Zgadzam się',
+    settings: 'Ustawienia cookies',
+  },
+
+  placeholders: {
+    tag: 'Placeholder',
+    proof: 'Zdanie o dowodach, treść do ustalenia',
+  },
+
+  notFound: {
+    title: 'Nie znaleziono strony',
+    body: 'Taka strona nie istnieje.',
+    home: 'Przejdź na stronę główną',
+  },
+};
+
+/** Polish typography: a one-letter word does not end a line, so the space after it does not break. */
+function tie<T>(v: T): T {
+  if (typeof v === 'string') return (/^(https?:|\/|[^ ]+@)/.test(v) ? v : v.replace(/(^| )([aiouwzAIOUWZ]) /g, '$1$2\u00a0')) as T;
+  if (Array.isArray(v)) return v.map(tie) as T;
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, tie(x)])) as T;
+  return v;
+}
+
+export const copy = { en, pl: tie(pl) };
+export type Lang = keyof typeof copy;
+
+/** The copy for the page at this address: Polish under /pl/, English everywhere else. */
+export function copyFor(url: URL): Copy {
+  return /^\/pl(\/|$)/.test(url.pathname) ? copy.pl : copy.en;
+}

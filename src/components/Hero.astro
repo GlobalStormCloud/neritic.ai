@@ -2,7 +2,8 @@
 import Button from './Button.astro';
 import Plate from './Plate.astro';
 import { heroCalm, heroFlag, startOf } from '../data/signals';
-import { DEMO_URL, site } from '../data/site';
+import { copyFor } from '../data/site';
+const site = copyFor(Astro.url);
 const h = site.hero;
 const lanes = [52, 140, 228, 316];
 const MARK = 640; // x of the marked point, on lane 3
@@ -18,8 +19,8 @@ const flagArea = `${heroFlag} L980 ${FLAG_LANE} L${MARK} ${FLAG_LANE} Z`;
     <div class="hero__row">
       <p class="lead t-lead">{h.lead}</p>
       <div class="hero__actions">
-        <Button href={DEMO_URL} size="lg" full>{h.demo}</Button>
-        <Button href="/#start" size="lg" variant="ghost" arrowDir="down" full>{site.starts.label}</Button>
+        <Button href={site.demoUrl} out={site.demoHost} size="lg" full>{h.demo}</Button>
+        <Button href={`${site.home}#start`} size="lg" variant="ghost" arrowDir="down" full>{site.starts.label}</Button>
       </div>
     </div>
     <div class="hero__plate">
@@ -35,7 +36,6 @@ const flagArea = `${heroFlag} L980 ${FLAG_LANE} L${MARK} ${FLAG_LANE} Z`;
           <line class="scan" x1="0" x2="0" y1="10" y2="350" />
           <g class="alert">
             <line class="mark" x1={MARK} x2={MARK} y1="14" y2="346" />
-            <circle class="ring" cx={lamp.x} cy={lamp.y} r="9" />
             <ellipse class="halo" cx={lamp.x} cy={lamp.y} rx="13" ry="9.6" />
             <ellipse class="lamp" cx={lamp.x} cy={lamp.y} rx="7.5" ry="5.5" />
           </g>
@@ -60,13 +60,12 @@ const flagArea = `${heroFlag} L980 ${FLAG_LANE} L${MARK} ${FLAG_LANE} Z`;
   .hero__plate::after { content: ''; position: absolute; left: calc(var(--mx) - 24%); width: 48%; bottom: -34px; height: 70px; z-index: -1; background: radial-gradient(closest-side, rgba(245, 163, 0, 0.28), transparent); filter: blur(26px); pointer-events: none; }
   .hero__glow { position: absolute; inset: 0; border-radius: var(--r-2); background: radial-gradient(28% 46% at var(--mx) 60%, rgba(245, 163, 0, 0.13), transparent 72%); pointer-events: none; }
   .scan { stroke: var(--mist-lt); stroke-width: 1; opacity: 0; }
-  .ring { fill: none; stroke: var(--amber); stroke-width: 1.5; opacity: 0; }
   @media (max-width: 640px) {
     .hero__plate { --mx: 40%; }
     .hero__actions { flex-direction: column; width: 100%; }
   }
-  /* the page opens in three beats (headline, lead and actions, plate); then the sweep, the marker and a ring
-     that pulses twice and stops. All motion ends 4.7 s after load (under 5 s, so no pause control is needed) */
+  /* the page opens in three beats (headline, lead and actions, plate); then one sweep across the plate, and the
+     marker with its light. All motion ends 3.2 s after load, and nothing repeats */
   @media (prefers-reduced-motion: no-preference) {
     h1, .hero__row, .hero__plate { animation: rise 0.9s var(--ease) both; }
     .hero__row { animation-delay: 0.1s; }
@@ -74,12 +73,10 @@ const flagArea = `${heroFlag} L980 ${FLAG_LANE} L${MARK} ${FLAG_LANE} Z`;
     .sweep { transform-origin: 0 0; animation: sweep 2.6s 0.55s linear both; }
     .scan { animation: scan 2.6s 0.55s linear both; }
     .alert { animation: fade 0.5s 2.2s both; }
-    .hero__glow, .hero__plate::after { animation: fade 1.2s 2.2s both; }
-    .ring { animation: ring 1.2s 2.3s ease-out 2 both; }
+    .hero__glow, .hero__plate::after { animation: fade 0.5s 2.2s both; }
     @keyframes rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
     @keyframes sweep { from { transform: scaleX(0); } to { transform: scaleX(1); } }
     @keyframes scan { 0% { transform: translateX(0); opacity: 0.7; } 92% { opacity: 0.7; } 100% { transform: translateX(1000px); opacity: 0; } }
     @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-    @keyframes ring { 0% { r: 9; opacity: 0.6; } 100% { r: 34; opacity: 0; } }
   }
 </style>

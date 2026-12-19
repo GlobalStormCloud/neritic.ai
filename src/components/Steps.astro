@@ -2,7 +2,8 @@
 import Plate from './Plate.astro';
 import SecHead from './SecHead.astro';
 import { stepCalm, stepTailCalm, stepTailDrift, startOf } from '../data/signals';
-import { site } from '../data/site';
+import { copyFor } from '../data/site';
+const site = copyFor(Astro.url);
 const s = site.starts;
 const lanes = [50, 150, 250, 350];
 const MARK = 640; // x of the marked point, on lane 3

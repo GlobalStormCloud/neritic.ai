@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import Hero from '../../components/Hero.astro';
+import Does from '../../components/Does.astro';
+import Proof from '../../components/Proof.astro';
+import Steps from '../../components/Steps.astro';
+import Who from '../../components/Who.astro';
+import Contact from '../../components/Contact.astro';
+
+// The Polish page: the same sections; every component takes its wording from the address it is drawn on.
+// A draft build (NERITIC_DRAFT=1) also draws one marked placeholder slot, in the proof section, for wording
+// that is not approved. The normal build never contains it.
+const draft = process.env.NERITIC_DRAFT === '1';
+---
+<Base>
+  <Hero />
+  <Does />
+  <Proof draft={draft} />
+  <Steps />
+  <Who />
+  <Contact />
+</Base>

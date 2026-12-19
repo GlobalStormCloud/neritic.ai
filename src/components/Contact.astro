@@ -2,7 +2,8 @@
 import Button from './Button.astro';
 import SecHead from './SecHead.astro';
 import { contactBg } from '../data/signals';
-import { DEMO_URL, site } from '../data/site';
+import { copyFor } from '../data/site';
+const site = copyFor(Astro.url);
 const c = site.contact;
 ---
 <section class="sec cta" id="contact">
@@ -15,7 +16,10 @@ const c = site.contact;
     <SecHead n="05" tag={c.label} />
     <h2 class="t-h2 t-h2--xl reveal">{c.heading}</h2>
     <div class="row reveal">
-      <Button href={DEMO_URL} size="lg">{c.demo}</Button>
+      <div class="demo">
+        <Button href={site.demoUrl} out={site.demoHost} size="lg">{c.demo}</Button>
+        <p class="demo__note t-mono">{c.demoNote}</p>
+      </div>
       <div>
         <span class="hello t-mono">{c.hello}</span>
         <a class="mail t-email" href={`mailto:${c.email}`}>{c.email}</a>
@@ -32,6 +36,7 @@ const c = site.contact;
   .cta :global(.sec__head) { margin-bottom: 0; }
   h2 { max-width: 15em; }
   .row { display: flex; flex-wrap: wrap; align-items: center; gap: 22px 44px; margin-top: clamp(32px, 3.6vw, 56px); }
+  .demo__note { margin-top: 12px; color: var(--mist-lt); }
   .hello { color: var(--mist-lt); }
   .mail { display: flex; align-items: center; width: fit-content; max-width: 100%; min-height: 44px; margin-top: 2px; text-decoration: underline; text-decoration-color: var(--amber); text-decoration-thickness: 1px; text-underline-offset: 6px; overflow-wrap: anywhere; }
   @media (prefers-reduced-motion: no-preference) { .mail { transition: color 0.2s; } }

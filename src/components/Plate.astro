@@ -1,5 +1,6 @@
 ---
-import { site } from '../data/site';
+import { copyFor } from '../data/site';
+const site = copyFor(Astro.url);
 const { tag, caption } = site.illustration;
 ---
 <!-- The framed plate that holds a signal illustration: corner brackets, the "Illustration" tag and the caption. -->

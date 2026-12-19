@@ -1,5 +1,6 @@
 ---
-import { site } from '../data/site';
+import { copyFor } from '../data/site';
+const site = copyFor(Astro.url);
 interface Props {
   /** what the slot is for; no claim text */
   note: string;

@@ -1,6 +1,7 @@
 ---
 import Glyph from './Glyph.astro';
-import { GA4_ID, PRODUCT, site } from '../data/site';
+import { GA4_ID, PRODUCT, copyFor } from '../data/site';
+const site = copyFor(Astro.url);
 const f = site.footer;
 ---
 <footer class="foot">

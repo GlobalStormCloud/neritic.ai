@@ -6,7 +6,8 @@
   Nothing is loaded from Google before the visitor chooses "Allow". The choice is kept in localStorage
   (never sent anywhere) and can be changed through the "Cookie settings" button in the footer.
 */
-import { GA4_ID, site } from '../data/site';
+import { GA4_ID, copyFor } from '../data/site';
+const site = copyFor(Astro.url);
 const id = GA4_ID;
 const t = site.consent;
 ---
