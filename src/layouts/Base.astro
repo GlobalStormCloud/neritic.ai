@@ -63,6 +63,8 @@ const jsonLd = {
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" href="/fonts/saira-var-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin />
+    {site.lang === 'pl' && <link rel="preload" href="/fonts/saira-var-latin-ext.woff2" as="font" type="font/woff2" crossorigin />}
+    {site.lang === 'pl' && <link rel="preload" href="/fonts/inter-var-latin-ext.woff2" as="font" type="font/woff2" crossorigin />}
   </head>
   <body>
     <a class="skip t-btn" href="#main">{site.skip}</a>
@@ -73,7 +75,7 @@ const jsonLd = {
     <Footer />
     <Consent />
     <!-- One small inline script (no library, no request): scroll progress, the current section in the nav, closing
-         the menu, the "How it starts" step and the fade-in. The page is complete and readable without it. -->
+         the menu, the start of the hero sweep, the "How it starts" step and the fade-in. The page is complete and readable without it. -->
     <script is:inline>
       (function () {
         var d = document, h = d.documentElement;
@@ -96,6 +98,9 @@ const jsonLd = {
           });
         }
         var secs = links.map(function (a) { return d.querySelector(a.hash); });
+        // The hero drawing holds its sweep until the marked point is on screen, so the moment it lights up is seen on
+        // a laptop too. Without this script the sweep plays on load.
+        var plate = d.querySelector('.hero__plate'), spot = plate && plate.querySelector('.halo');
         function setStep(n) {
           tl.setAttribute('data-step', n);
           steps.forEach(function (s, i) {
@@ -118,6 +123,10 @@ const jsonLd = {
           var y = scrollY, m = h.scrollHeight - innerHeight;
           bar.style.transform = 'scaleX(' + (m > 0 ? Math.min(1, y / m) : 0) + ')';
           nav.classList.toggle('is-stuck', y > 8);
+          if (spot) {
+            var sr = spot.getBoundingClientRect();
+            if (sr.top >= 0 && sr.bottom <= innerHeight - 8) { plate.classList.add('is-seen'); spot = null; }
+          }
           if (tl && pinned && performance.now() - pinT > 800) {
             if (pinY === null) pinY = y;
             else if (Math.abs(y - pinY) > steps[0].offsetHeight) pinned = false;
@@ -138,6 +147,7 @@ const jsonLd = {
         }
         function req() { if (!tick) { tick = true; requestAnimationFrame(frame); } }
         addEventListener('scroll', req, { passive: true }); addEventListener('resize', function () { measure(); req(); }); addEventListener('load', measure);
+        if (plate) plate.addEventListener('animationend', req); // the plate has risen into place: look again
         steps.forEach(function (s, i) {
           var b = s.querySelector('button');
           b.addEventListener('click', function () { pin(i + 1); });
