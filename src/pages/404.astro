@@ -1,7 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
-import { PRODUCT, site } from '../data/site';
-const n = site.notFound;
+import { PRODUCT, copy } from '../data/site';
+// One file answers every missing address, so it speaks both languages.
+const n = copy.en.notFound;
+const p = copy.pl.notFound;
 ---
 <Base title={`${n.title} · ${PRODUCT}`} path="/404/" noindex>
   <section class="nf wrap">
@@ -9,8 +11,14 @@ const n = site.notFound;
     <h1 class="t-h1">{n.title}</h1>
     <p class="t-lead">{n.body}</p>
     <p><a class="t-statement" href="/">{n.home}</a></p>
+    <div class="nf__pl" lang="pl">
+      <p class="t-lead">{p.title}. {p.body}</p>
+      <p><a class="t-statement" href="/pl/">{p.home}</a></p>
+    </div>
   </section>
 </Base>
 <style>
   .nf { padding-block: 96px 128px; display: grid; gap: 22px; justify-items: start; }
+  .nf a { display: inline-flex; align-items: center; min-height: 44px; }
+  .nf__pl { display: grid; gap: 14px; justify-items: start; margin-top: 18px; padding-top: 28px; border-top: 1px solid var(--rule); }
 </style>

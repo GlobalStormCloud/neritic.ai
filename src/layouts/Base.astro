@@ -3,7 +3,8 @@ import '../styles/theme.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Consent from '../components/Consent.astro';
-import { PRODUCT, COMPANY_LEGAL, site } from '../data/site';
+import { PRODUCT, COMPANY_LEGAL, copy, copyFor } from '../data/site';
+const site = copyFor(Astro.url);
 
 interface Props {
   title?: string;
@@ -11,14 +12,16 @@ interface Props {
   path?: string;
   noindex?: boolean;
 }
-const { title = site.title, description = site.description, path = '/', noindex = false } = Astro.props;
-const canonical = new URL(path, site.url).href;
+const { title = site.title, description = site.description, path = site.home, noindex = false } = Astro.props;
+const canonical = new URL(path, copy.en.url).href;
+// The same page in each language, for search engines (the home pages only).
+const alternates = Object.values(copy).map((c) => ({ lang: c.lang, href: c.url }));
 const image = new URL(site.share.image, site.url).href;
 // Structured data: a website and its publisher, names and addresses only.
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
-    { '@type': 'WebSite', name: PRODUCT, url: site.url },
+    { '@type': 'WebSite', name: PRODUCT, url: site.url, inLanguage: site.lang },
     { '@type': 'Organization', name: COMPANY_LEGAL, url: site.footer.byUrl },
   ],
 };
@@ -35,6 +38,8 @@ const jsonLd = {
     <meta name="robots" content={noindex ? 'noindex' : 'max-image-preview:large'} />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <link rel="canonical" href={canonical} />
+    {!noindex && alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
+    {!noindex && <link rel="alternate" hreflang="x-default" href={copy.en.url} />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={PRODUCT} />
     <meta property="og:locale" content={site.locale} />
@@ -75,7 +80,7 @@ const jsonLd = {
         h.classList.add('js');
         var nav = d.querySelector('.nav'), bar = d.querySelector('.progress');
         var tl = d.querySelector('.tl'), steps = [].slice.call(d.querySelectorAll('.step'));
-        var links = [].slice.call(d.querySelectorAll('.nav__links a[href^="/#"]'));
+        var links = [].slice.call(d.querySelectorAll('.nav__links a[href*="/#"]'));
         // The menu opens by itself (a native disclosure); it is closed again by a link, by Escape, by a click outside
         // or when focus leaves it.
         var menu = d.querySelector('.menu');

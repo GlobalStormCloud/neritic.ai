@@ -1,7 +1,8 @@
 ---
 import SecHead from './SecHead.astro';
 import { cardLearn, cardDrift, cardDriftFlag, cardShapes, startOf } from '../data/signals';
-import { site } from '../data/site';
+import { copyFor } from '../data/site';
+const site = copyFor(Astro.url);
 const d = site.does;
 const learnLanes = [28, 70, 112];
 const driftLanes = [30, 78, 126, 174, 222];
