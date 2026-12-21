@@ -1,0 +1,51 @@
+---
+// The Neritic AI film (81 s, voice and music, English captions in the picture), right after the hero.
+// One self-hosted MP4. preload="none": only the poster loads with the page. It never plays on its own
+// (it has sound). Native controls, a text fallback and the full transcript. The film is English on both
+// pages; the Polish strings say so and the transcript is marked lang="en".
+import Button from './Button.astro';
+import { copyFor } from '../data/site';
+import { film } from '../data/film';
+const site = copyFor(Astro.url);
+const f = site.film;
+---
+<section class="sec" id="film" aria-labelledby="film-h">
+  <div class="wrap">
+    <div class="film__head reveal">
+      <div>
+        <p class="sec__idx t-mono" aria-hidden="true"><b>{f.idx}</b><i></i><span>{f.length}</span></p>
+        <h2 class="t-h2" id="film-h">{f.title}</h2>
+      </div>
+      <p class="t-lead film__lead">{f.desc}</p>
+    </div>
+    <figure class="film reveal">
+      <video class="film__video" controls playsinline preload="none" width="1920" height="1080" poster={film.poster} aria-label={f.playLabel}>
+        <source src={film.src} type="video/mp4" />
+        <p class="film__fallback">{f.fallback} <a href={film.src}>{f.fallbackLink}</a></p>
+      </video>
+      <figcaption class="film__meta">
+        <span class="t-tag">{f.caption}</span>
+        <Button href={site.demoUrl} out={site.demoHost}>{f.demo}</Button>
+      </figcaption>
+    </figure>
+    <details class="film__transcript">
+      <summary class="t-mono">{f.transcript}</summary>
+      <div lang="en">{film.transcript.map((p) => <p>{p}</p>)}</div>
+    </details>
+  </div>
+</section>
+<style>
+  .film__head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px clamp(28px, 5vw, 80px); align-items: end; margin-bottom: clamp(28px, 3.5vw, 48px); }
+  .film__lead { max-width: 34em; }
+  .film { margin: 0; }
+  .film__video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--ink-2); border: 1px solid var(--rule); border-radius: var(--r-2); box-shadow: var(--lift); }
+  .film__fallback { padding: 20px; color: var(--paper); }
+  .film__fallback a { color: var(--amber); }
+  .film__meta { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; margin-top: 18px; }
+  .film__transcript { margin-top: 22px; border-top: 1px solid var(--rule); }
+  .film__transcript summary { padding: 14px 0; cursor: pointer; color: var(--mist-lt); }
+  .film__transcript summary:hover { color: var(--paper); text-decoration: underline; }
+  .film__transcript div { max-width: 76ch; padding-bottom: 8px; }
+  .film__transcript p { margin: 0 0 12px; color: var(--mist-lt); line-height: 1.6; }
+  @media (max-width: 900px) { .film__head { grid-template-columns: minmax(0, 1fr); align-items: start; } }
+</style>
