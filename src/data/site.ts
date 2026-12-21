@@ -64,6 +64,20 @@ const en = {
     demo: 'Book a 30-minute demo',
   },
 
+  // The film, right after the hero. English voice on both pages; the Polish strings say so.
+  film: {
+    idx: 'Film',
+    length: '81 s',
+    title: `${PRODUCT} in 81 seconds.`,
+    desc: `What ${PRODUCT} does, and how it starts. With sound and captions.`,
+    caption: '81 seconds · with sound · English captions in the picture',
+    playLabel: `Play the ${PRODUCT} film`,
+    fallback: 'Your browser cannot play this video.',
+    fallbackLink: 'Download the film (MP4, 7 MB)',
+    transcript: 'Read the transcript',
+    demo: 'Book a 30-minute demo',
+  },
+
   illustration: {
     tag: 'Illustration',
     caption: 'what changed, which machine, since when',
@@ -230,6 +244,19 @@ const pl: Copy = {
   hero: {
     h1: 'Znajdź sens w szumie swoich maszyn.',
     lead: `Twoje maszyny już pokazują, że coś się zmienia. ${PRODUCT} pomaga Ci to zobaczyć.`,
+    demo: 'Umów 30-minutowe demo',
+  },
+
+  film: {
+    idx: 'Film',
+    length: '81 s',
+    title: `${PRODUCT} w 81 sekund.`,
+    desc: `Co robi ${PRODUCT} i jak zacząć. Z dźwiękiem i napisami.`,
+    caption: '81 sekund · z dźwiękiem · film po angielsku, angielskie napisy w obrazie',
+    playLabel: `Odtwórz film o ${PRODUCT}`,
+    fallback: 'Twoja przeglądarka nie odtwarza tego wideo.',
+    fallbackLink: 'Pobierz film (MP4, 7 MB)',
+    transcript: 'Przeczytaj transkrypcję (po angielsku)',
     demo: 'Umów 30-minutowe demo',
   },
 
