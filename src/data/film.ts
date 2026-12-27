@@ -1,6 +1,6 @@
 // The Neritic AI film (78 s, English voice, English captions in the picture), shown right after the hero.
 // The transcript is the approved narration, one entry per scene. It is English on both pages because it is
-// what the film says. Source and build: the neritic-video project (script-v6.md, final/).
+// what the film says. Source and build: the neritic-video project (script-v6.md, v9/final/).
 export const film = {
   src: '/media/neritic-film.mp4',
   poster: '/media/neritic-film-poster.webp',
